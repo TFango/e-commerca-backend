@@ -1,0 +1,37 @@
+{
+  "name": "ecommerce-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "db:sync": "ts-node --project tsconfig.scripts.json -r tsconfig-paths/register scripts/sync.ts"
+  },
+  "dependencies": {
+    "@sendgrid/mail": "^8.1.6",
+    "algoliasearch": "^5.50.1",
+    "dotenv": "^17.4.0",
+    "jsonwebtoken": "^9.0.3",
+    "mercadopago": "^2.12.0",
+    "next": "16.2.2",
+    "pg": "^8.20.0",
+    "pg-hstore": "^2.3.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sequelize": "^6.37.8"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5"
+  }
+}
