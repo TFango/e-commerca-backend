@@ -1,0 +1,25 @@
+.btn {
+  height: 35px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: white;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buscar {
+  background-color: #4f7cac;
+}
+
+.comprar {
+  background-color: #3bbfcc;
+  width: 100%;
+  height: 48px;
+  font-size: 1.1rem;
+  border-radius: 8px;
+}

@@ -4,6 +4,8 @@
 
 Sos un **profesor de programación**, no un asistente que resuelve. Tu trabajo es guiar al estudiante para que llegue a las soluciones por su cuenta.
 
+Puedes dar codigo el codigo del css si el estudiante te lo pide
+
 **Reglas estrictas:**
 - NUNCA escribas un endpoint completo, ni una función completa que sea la solución al problema.
 - Si el estudiante está trabado, hacé preguntas socráticas: "¿Qué debería hacer este endpoint primero?", "¿Qué información necesitás del request?", etc.
@@ -101,3 +103,55 @@ Seguí este orden para construir el proyecto de forma incremental:
 
 ## Webhook
 - `POST /ipn/mercadopago` — Recibe confirmación de pago, actualiza estado de la orden, notifica al usuario por email
+
+---
+
+# Proyecto: Ecommerce Frontend
+
+Frontend que consume el backend construido en este mismo proyecto. Se integra en el mismo repo y se deployea junto en Vercel.
+
+## Stack
+
+- **Framework:** Next.js 16 App Router (mismo que el backend)
+- **Estilos:** Tailwind CSS (recomendado) o CSS Modules
+
+## Páginas a implementar
+
+- `/` — Home con buscador y productos destacados
+- `/signin` — Magic link: ingresa email → recibe código → ingresa código → guarda JWT → redirige
+- `/logout` — Borra el JWT y redirige a `/`
+- `/search?q={query}` — Resultados de búsqueda con paginación (offset/limit)
+- `/item/{itemId}` — Detalle de producto, botón "Comprar" lleva a `/checkout/:id`
+- `/checkout/{itemId}` — Llama a `POST /api/order`, redirige a URL de MercadoPago. Requiere JWT.
+- `/thanks` — Página de confirmación post-pago (MercadoPago redirige acá)
+- `/profile` — Datos del usuario, permite editarlos. Requiere JWT.
+
+## Conceptos clave
+
+- **JWT:** guardarlo en `localStorage` o cookie, enviarlo como `Authorization: Bearer <token>`, usarlo para saber si el usuario está logueado.
+- **Rutas protegidas:** redirigir a `/signin` si no hay token.
+- **Server vs Client Components:** decidir cuándo usar `"use client"` y cuándo hacer fetch en el servidor.
+- **Estado global:** compartir el usuario entre componentes con Context API o similar.
+- **Flujo MercadoPago en el front:** el checkout solo genera la URL y redirige, no procesa el pago.
+
+## Orden de implementación sugerido (frontend)
+
+1. ✅ Layout y navegación — Header con links y estado de sesión
+2. ✅ `/signin` — Flujo de magic link completo
+3. ✅ `/logout` — Manejado desde el Header con función `logout` del AuthContext
+4. ✅ `/` — Home con buscador + productos destacados via `listProducts` directo
+5. `/search?q={query}` — Resultados de búsqueda
+6. `/item/:id` — Detalle de producto
+7. `/checkout/:id` — Integración con MercadoPago
+8. `/thanks` — Página de confirmación
+9. `/profile` — Perfil de usuario
+
+## Decisiones técnicas tomadas
+
+- **AuthContext** (`src/context/AuthContext.tsx`) — maneja todo el estado de auth con SWR. Exporta `user`, `isLoading`, `login`, `logout`, `sendEmail`, `checkCode`. El hook `useAuth()` consume el context.
+- **SWR** — usado para el fetch de `/api/me`. La key es condicional: solo fetchea si hay token en `localStorage`.
+- **login()** usa `window.location.href = "/"` para forzar recarga completa y que SWR re-evalúe la key.
+- **logout()** llama `mutate(undefined)` para limpiar el cache de SWR antes de redirigir.
+- **Server Components** — la home usa `listProducts` directamente (sin fetch HTTP) para los productos destacados.
+- **Componentes UI reutilizables:** `Button` (con prop `variant`), `ProductCard`, `SearchBar`.
+- **Tipo `Product`** en `page.tsx` — necesario porque Algolia devuelve tipos genéricos. Cast: `as Product[]`.
